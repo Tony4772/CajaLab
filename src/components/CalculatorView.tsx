@@ -11,6 +11,7 @@ import {
 } from '../types/packaging';
 import { generateDieline } from '../engine/dielineGenerator';
 import { exportDielinePdf } from '../engine/dielineExporter';
+import { DecimalInput } from './DecimalInput';
 
 interface CalculatorViewProps {
   lang: Language;
@@ -80,9 +81,9 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   }, [dimensions, dieline, sheet, divisor, actualWeightKg]);
 
   const fmtLen = (mm: number) => {
-    if (unit === 'cm') return `${(mm / 10).toFixed(2)} cm`;
-    if (unit === 'in') return `${(mm / 25.4).toFixed(2)} in`;
-    return `${mm.toFixed(1)} mm`;
+    if (unit === 'cm') return `${(mm / 10).toFixed(2).replace(/\.?0+$/, '')} cm`;
+    if (unit === 'in') return `${(mm / 25.4).toFixed(2).replace(/\.?0+$/, '')} in`;
+    return `${(Math.round(mm * 100) / 100)} mm`;
   };
 
   return (
@@ -126,43 +127,31 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="block text-[11px] text-[#64748B]">Largo (mm)</label>
-              <input
-                type="number"
-                value={Math.round(dimensions.length)}
-                onChange={(e) =>
-                  onChangeDimensions({
-                    ...dimensions,
-                    length: Math.max(20, Number(e.target.value) || 20),
-                  })
-                }
+              <DecimalInput
+                min={template.minDimensions.length}
+                max={template.maxDimensions.length}
+                value={dimensions.length}
+                onChange={(v) => onChangeDimensions({ ...dimensions, length: v })}
                 className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold"
               />
             </div>
             <div>
               <label className="block text-[11px] text-[#64748B]">Ancho (mm)</label>
-              <input
-                type="number"
-                value={Math.round(dimensions.width)}
-                onChange={(e) =>
-                  onChangeDimensions({
-                    ...dimensions,
-                    width: Math.max(15, Number(e.target.value) || 15),
-                  })
-                }
+              <DecimalInput
+                min={template.minDimensions.width}
+                max={template.maxDimensions.width}
+                value={dimensions.width}
+                onChange={(v) => onChangeDimensions({ ...dimensions, width: v })}
                 className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold"
               />
             </div>
             <div>
               <label className="block text-[11px] text-[#64748B]">Alto (mm)</label>
-              <input
-                type="number"
-                value={Math.round(dimensions.height)}
-                onChange={(e) =>
-                  onChangeDimensions({
-                    ...dimensions,
-                    height: Math.max(15, Number(e.target.value) || 15),
-                  })
-                }
+              <DecimalInput
+                min={template.minDimensions.height}
+                max={template.maxDimensions.height}
+                value={dimensions.height}
+                onChange={(v) => onChangeDimensions({ ...dimensions, height: v })}
                 className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold"
               />
             </div>
@@ -190,12 +179,11 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
               <label className="block text-[11px] text-[#64748B]">
                 {lang === 'es' ? 'Peso real producto (kg)' : 'Actual Weight (kg)'}
               </label>
-              <input
-                type="number"
-                step={0.05}
-                min={0.05}
+              <DecimalInput
+                min={0.01}
+                max={500}
                 value={actualWeightKg}
-                onChange={(e) => setActualWeightKg(Math.max(0.01, Number(e.target.value) || 0.1))}
+                onChange={(v) => setActualWeightKg(v)}
                 className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold"
               />
             </div>

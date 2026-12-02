@@ -550,12 +550,12 @@ function generateMailerRoll(
   );
 
   const panels: DielinePanelRect[] = [
-    { id: 'lid', label: 'Top Lid', face: 'top', x: xBaseL, y: yLidTop, w: L, h: W },
-    { id: 'rear', label: 'Rear', face: 'back', x: xBaseL, y: yRearTop, w: L, h: H },
-    { id: 'base', label: 'Base', face: 'bottom', x: xBaseL, y: yBaseTop, w: L, h: W },
-    { id: 'front', label: 'Front', face: 'front', x: xBaseL + 4, y: yBaseBot, w: Math.max(10, L - 8), h: H },
-    { id: 'left', label: 'Left', face: 'left', x: xBaseL - H, y: yBaseTop, w: H, h: W },
-    { id: 'right', label: 'Right', face: 'right', x: xBaseR, y: yBaseTop, w: H, h: W },
+    { id: 'lid', label: 'Top Lid', face: 'top', rotation: 180, x: xBaseL, y: yLidTop, w: L, h: W },
+    { id: 'rear', label: 'Rear', face: 'back', rotation: 0, x: xBaseL, y: yRearTop, w: L, h: H },
+    { id: 'base', label: 'Base', face: 'bottom', rotation: 0, x: xBaseL, y: yBaseTop, w: L, h: W },
+    { id: 'front', label: 'Front', face: 'front', rotation: 180, x: xBaseL + 4, y: yBaseBot, w: Math.max(10, L - 8), h: H },
+    { id: 'right', label: 'Right', face: 'right', rotation: -90, x: xBaseL - H, y: yBaseTop, w: H, h: W },
+    { id: 'left', label: 'Left', face: 'left', rotation: 90, x: xBaseR, y: yBaseTop, w: H, h: W },
   ];
 
   const dimensions: DielineDimensionNote[] = [
@@ -762,11 +762,29 @@ function generateTwoPieceTray(
   let totalW = trayW;
   let totalH = trayH;
   const panels: DielinePanelRect[] = [
-    { id: 'tray-base', label: 'Tray Base', face: 'bottom', x: trayX0, y: trayY0, w: L, h: W },
-    { id: 'tray-front', label: 'Front', face: 'front', x: trayX0, y: trayY1, w: L, h: H },
-    { id: 'tray-back', label: 'Back', face: 'back', x: trayX0, y: 0, w: L, h: H },
-    { id: 'tray-left', label: 'Left', face: 'left', x: 0, y: trayY0, w: H, h: W },
-    { id: 'tray-right', label: 'Right', face: 'right', x: trayX1, y: trayY0, w: H, h: W },
+    { id: 'tray-base', label: 'Tray Base', face: 'bottom', rotation: 0, x: trayX0, y: trayY0, w: L, h: W },
+    { id: 'tray-front', label: 'Front', colorOnlyFace: 'front', rotation: 180, x: trayX0, y: trayY1, w: L, h: H },
+    { id: 'tray-back', label: 'Back', colorOnlyFace: 'back', rotation: 0, x: trayX0, y: 0, w: L, h: H },
+    {
+      id: 'tray-right',
+      label: 'Right',
+      ...(isSleeve ? { face: 'right' as const } : { colorOnlyFace: 'right' as const }),
+      rotation: -90,
+      x: 0,
+      y: trayY0,
+      w: H,
+      h: W,
+    },
+    {
+      id: 'tray-left',
+      label: 'Left',
+      ...(isSleeve ? { face: 'left' as const } : { colorOnlyFace: 'left' as const }),
+      rotation: 90,
+      x: trayX1,
+      y: trayY0,
+      w: H,
+      h: W,
+    },
   ];
 
   if (isSleeve) {
@@ -795,7 +813,12 @@ function generateTwoPieceTray(
     addSeg(creaseSegments, creasePaths, sX, cy3, sX + sL, cy3);
     addSeg(creaseSegments, creasePaths, sX, cy4, sX + sL, cy4);
 
-    panels.push({ id: 'sleeve-top', label: 'Sleeve Top', face: 'top', x: sX, y: 0, w: sL, h: sW });
+    panels.push(
+      { id: 'sleeve-top', label: 'Sleeve Top', face: 'top', rotation: 0, x: sX, y: 0, w: sL, h: sW },
+      { id: 'sleeve-front', label: 'Sleeve Front', face: 'front', rotation: 0, x: sX, y: cy1, w: sL, h: sH },
+      { id: 'sleeve-bottom', label: 'Sleeve Bottom', face: 'bottom', rotation: 0, x: sX, y: cy2, w: sL, h: sW },
+      { id: 'sleeve-back', label: 'Sleeve Back', face: 'back', rotation: 180, x: sX, y: cy3, w: sL, h: sH }
+    );
     totalW = sX + sL;
     totalH = Math.max(trayH, sleeveH);
   } else {
@@ -859,7 +882,13 @@ function generateTwoPieceTray(
       }
     }
 
-    panels.push({ id: 'lid-top', label: 'Lid Top', face: 'top', x: lX0, y: lY0, w: lL, h: lW });
+    panels.push(
+      { id: 'lid-top', label: 'Lid Top', face: 'top', rotation: 0, x: lX0, y: lY0, w: lL, h: lW },
+      { id: 'lid-back', label: 'Lid Back', face: 'back', rotation: 180, x: lX0, y: 0, w: lL, h: lidH },
+      { id: 'lid-front', label: 'Lid Front', face: 'front', rotation: 0, x: lX0, y: lY1, w: lL, h: lidH },
+      { id: 'lid-left', label: 'Lid Left', face: 'left', rotation: 90, x: trayW + gap, y: lY0, w: lidH, h: lW },
+      { id: 'lid-right', label: 'Lid Right', face: 'right', rotation: -90, x: lX1, y: lY0, w: lidH, h: lW }
+    );
     totalW = lOuterR;
     totalH = Math.max(trayH, lOuterB);
   }
@@ -992,12 +1021,12 @@ function generateDisplayPdq(
   );
 
   const panels: DielinePanelRect[] = [
-    { id: 'base', label: 'Base', face: 'bottom', x: x0, y: yBaseTop, w: L, h: W },
-    { id: 'rear', label: 'Rear', face: 'back', x: x0, y: yRearTop, w: L, h: H },
-    { id: 'front', label: 'Front', face: 'front', x: x0, y: yBaseBot, w: L, h: frontLipH },
-    { id: 'left', label: 'Left', face: 'left', x: 0, y: yBaseTop, w: H, h: W },
-    { id: 'right', label: 'Right', face: 'right', x: x1, y: yBaseTop, w: H, h: W },
-    ...(hasHeader ? [{ id: 'header', label: 'Header', face: 'top' as const, x: x0, y: 0, w: L, h: headerH }] : []),
+    { id: 'base', label: 'Base', face: 'bottom', rotation: 0, x: x0, y: yBaseTop, w: L, h: W },
+    { id: 'rear', label: 'Rear', face: 'back', rotation: 0, x: x0, y: yRearTop, w: L, h: H },
+    { id: 'front', label: 'Front', face: 'front', rotation: 180, x: x0, y: yBaseBot, w: L, h: frontLipH },
+    { id: 'right', label: 'Right', face: 'right', rotation: -90, x: 0, y: yBaseTop, w: H, h: W },
+    { id: 'left', label: 'Left', face: 'left', rotation: 90, x: x1, y: yBaseTop, w: H, h: W },
+    ...(hasHeader ? [{ id: 'header', label: 'Header', face: 'top' as const, rotation: 0 as const, x: x0, y: 0, w: L, h: headerH }] : []),
   ];
 
   const dimensions: DielineDimensionNote[] = [
@@ -1300,10 +1329,10 @@ function generateOpenSleeve(dims: BoxDimensions): GeneratedDieline {
   bleedPaths.push(ptsToPath([[-bleed, -bleed], [totalW + bleed, -bleed], [totalW + bleed, totalH + bleed], [-bleed, totalH + bleed]], true));
 
   const panels: DielinePanelRect[] = [
-    { id: 'top', label: 'Top', face: 'top', x: x0, y: 0, w: L, h: W },
-    { id: 'right', label: 'Right', face: 'right', x: x1, y: 0, w: H, h: W },
-    { id: 'bottom', label: 'Bottom', face: 'bottom', x: x2, y: 0, w: L, h: W },
-    { id: 'left', label: 'Left', face: 'left', x: x3, y: 0, w: H, h: W },
+    { id: 'top', label: 'Top', face: 'top', rotation: 0, x: x0, y: 0, w: L, h: W },
+    { id: 'right', label: 'Right', face: 'right', rotation: -90, x: x1, y: 0, w: H, h: W },
+    { id: 'bottom', label: 'Bottom', face: 'bottom', rotation: 180, x: x2, y: 0, w: L, h: W },
+    { id: 'left', label: 'Left', face: 'left', rotation: 90, x: x3, y: 0, w: H, h: W },
   ];
 
   const dimensions: DielineDimensionNote[] = [
@@ -1468,9 +1497,11 @@ function generatePyramidBox(dims: BoxDimensions): GeneratedDieline {
 
   const bleedPaths = [ptsToPath([[-bleed, -bleed], [totalW + bleed, -bleed], [totalW + bleed, totalH + bleed], [-bleed, totalH + bleed]], true)];
   const panels: DielinePanelRect[] = [
-    { id: 'base', label: 'Base', face: 'bottom', x: x0, y: y0, w: baseW, h: baseD },
-    { id: 'front', label: 'Front', face: 'front', x: x0, y: y1, w: baseW, h: slant * 0.7 },
-    { id: 'back', label: 'Back', face: 'back', x: x0, y: y0 - slant * 0.7, w: baseW, h: slant * 0.7 },
+    { id: 'base', label: 'Base', face: 'bottom', rotation: 0, x: x0, y: y0, w: baseW, h: baseD },
+    { id: 'front', label: 'Front', face: 'front', rotation: 180, x: x0, y: y1, w: baseW, h: slant * 0.7 },
+    { id: 'back', label: 'Back', face: 'back', rotation: 0, x: x0, y: y0 - slant * 0.7, w: baseW, h: slant * 0.7 },
+    { id: 'right', label: 'Right', face: 'right', rotation: -90, x: x0 - slant * 0.7, y: y0, w: slant * 0.7, h: baseD },
+    { id: 'left', label: 'Left', face: 'left', rotation: 90, x: x1, y: y0, w: slant * 0.7, h: baseD },
   ];
   const dimensions: DielineDimensionNote[] = [
     { x1: x0, y1: y0, x2: x1, y2: y0, label: `L ${round(baseW)} mm`, offset: -12 },
@@ -1544,10 +1575,12 @@ function generateClamshellOyster(template: PackagingTemplate, dims: BoxDimension
   bleedPaths.push(ptsToPath([[-bleed, -bleed], [totalW + bleed, -bleed], [totalW + bleed, totalH + bleed], [-bleed, totalH + bleed]], true));
 
   const panels: DielinePanelRect[] = [
-    { id: 'base', label: 'Base', face: 'bottom', x: x0, y: yBaseTop, w: L, h: W },
-    { id: 'front', label: 'Front', face: 'front', x: x0, y: yBaseBot, w: L, h: H },
-    { id: 'back', label: 'Back', face: 'back', x: x0, y: yRear, w: L, h: H },
-    { id: 'top', label: 'Top', face: 'top', x: x0, y: isOyster ? 0 : yBaseBot + H, w: L, h: flapH },
+    { id: 'base', label: 'Base', face: 'bottom', rotation: 0, x: x0, y: yBaseTop, w: L, h: W },
+    { id: 'front', label: 'Front', face: 'front', rotation: 180, x: x0, y: yBaseBot, w: L, h: H },
+    { id: 'back', label: 'Back', face: 'back', rotation: 0, x: x0, y: yRear, w: L, h: H },
+    { id: 'right', label: 'Right', face: 'right', rotation: -90, x: 0, y: yBaseTop, w: H, h: W },
+    { id: 'left', label: 'Left', face: 'left', rotation: 90, x: x1 + flare, y: yBaseTop, w: H, h: W },
+    { id: 'top', label: 'Top', face: 'top', rotation: isOyster ? 180 : 0, x: x0, y: isOyster ? 0 : yBaseBot + H, w: L, h: flapH },
   ];
 
   const dimensions: DielineDimensionNote[] = [
@@ -1921,8 +1954,8 @@ function generatePrintFlat(template: PackagingTemplate, dims: BoxDimensions): Ge
     addSeg(creaseSegments, creasePaths, 0, H, L, H);
     addSeg(creaseSegments, creasePaths, 0, H * 2, L, H * 2);
     panels.push(
-      { id: 'front', label: 'Front', face: 'front', x: 0, y: 0, w: L, h: H },
-      { id: 'back', label: 'Back', face: 'back', x: 0, y: H, w: L, h: H }
+      { id: 'front', label: 'Front', face: 'front', rotation: 180, x: 0, y: 0, w: L, h: H },
+      { id: 'back', label: 'Back', face: 'back', rotation: 0, x: 0, y: H, w: L, h: H }
     );
   } else if (style === 'pocket-folder') {
     const pocketH = Math.min(115, H * 0.36);

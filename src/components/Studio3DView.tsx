@@ -37,6 +37,7 @@ import { createBoxTextureSet, preloadArtworkImage } from '../engine/boxTextures'
 import { BoxMaterialsBundle, buildBoxFoldRig, FoldRigHandle } from '../engine/boxFoldRig';
 import { generateDieline } from '../engine/dielineGenerator';
 import { exportDielinePdf } from '../engine/dielineExporter';
+import { DecimalInput } from './DecimalInput';
 
 interface Studio3DViewProps {
   lang: Language;
@@ -1552,37 +1553,25 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
                       </button>
                     </div>
                     <div className="mt-1 grid grid-cols-3 gap-1.5">
-                      <input
-                        type="number"
-                        value={Math.round(dimensions.length)}
-                        onChange={(e) =>
-                          onChangeDimensions({
-                            ...dimensions,
-                            length: Math.max(20, Math.min(1000, Number(e.target.value) || 20)),
-                          })
-                        }
+                      <DecimalInput
+                        min={template.minDimensions.length}
+                        max={template.maxDimensions.length}
+                        value={dimensions.length}
+                        onChange={(v) => onChangeDimensions({ ...dimensions, length: v })}
                         className="rounded-lg border border-[#CBD5E1] px-2 py-1.5 font-mono-num text-xs font-semibold"
                       />
-                      <input
-                        type="number"
-                        value={Math.round(dimensions.width)}
-                        onChange={(e) =>
-                          onChangeDimensions({
-                            ...dimensions,
-                            width: Math.max(15, Math.min(1000, Number(e.target.value) || 15)),
-                          })
-                        }
+                      <DecimalInput
+                        min={template.minDimensions.width}
+                        max={template.maxDimensions.width}
+                        value={dimensions.width}
+                        onChange={(v) => onChangeDimensions({ ...dimensions, width: v })}
                         className="rounded-lg border border-[#CBD5E1] px-2 py-1.5 font-mono-num text-xs font-semibold"
                       />
-                      <input
-                        type="number"
-                        value={Math.round(dimensions.height)}
-                        onChange={(e) =>
-                          onChangeDimensions({
-                            ...dimensions,
-                            height: Math.max(15, Math.min(1000, Number(e.target.value) || 15)),
-                          })
-                        }
+                      <DecimalInput
+                        min={template.minDimensions.height}
+                        max={template.maxDimensions.height}
+                        value={dimensions.height}
+                        onChange={(v) => onChangeDimensions({ ...dimensions, height: v })}
                         className="rounded-lg border border-[#CBD5E1] px-2 py-1.5 font-mono-num text-xs font-semibold"
                       />
                     </div>

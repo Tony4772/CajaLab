@@ -193,10 +193,14 @@ export interface DielineDimensionNote {
   offset: number;
 }
 
+export type PanelRotationDeg = 0 | 90 | -90 | 180;
+
 export interface DielinePanelRect {
   id: string;
   label: string;
   face?: BoxFaceId;
+  colorOnlyFace?: BoxFaceId;
+  rotation?: PanelRotationDeg;
   x: number;
   y: number;
   w: number;

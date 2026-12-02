@@ -658,10 +658,11 @@ export function renderDielineArtworkCanvas(
   }
   ctx.restore();
 
-  // 2. Render per-face colors, uploaded images, presets, and texts inside each panel
+  // 2. Render per-face colors, uploaded images, presets, and texts inside each panel with exact 3D orientation
   for (const panel of dieline.panels) {
-    if (!panel.face) continue;
-    const faceBg = artwork.faceColors[panel.face] || globalBg;
+    const targetFace = panel.face || panel.colorOnlyFace;
+    if (!targetFace) continue;
+    const faceBg = artwork.faceColors[targetFace] || globalBg;
     const px = panel.x * pxPerMm;
     const py = panel.y * pxPerMm;
     const pw = panel.w * pxPerMm;
@@ -672,13 +673,24 @@ export function renderDielineArtworkCanvas(
     ctx.rect(px, py, pw, ph);
     ctx.clip();
 
-    if (artwork.faceColors[panel.face]) {
+    if (artwork.faceColors[targetFace]) {
       ctx.fillStyle = faceBg;
       ctx.fillRect(px, py, pw, ph);
     }
 
-    ctx.translate(px, py);
-    drawFaceContent(ctx, pw, ph, panel.face, faceBg, artwork, template);
+    if (panel.face) {
+      const rot = panel.rotation || 0;
+      const isQuarterTurn = rot === 90 || rot === -90;
+      const drawW = isQuarterTurn ? ph : pw;
+      const drawH = isQuarterTurn ? pw : ph;
+
+      ctx.translate(px + pw / 2, py + ph / 2);
+      if (rot !== 0) {
+        ctx.rotate((rot * Math.PI) / 180);
+      }
+      ctx.translate(-drawW / 2, -drawH / 2);
+      drawFaceContent(ctx, drawW, drawH, panel.face, faceBg, artwork, template);
+    }
     ctx.restore();
   }
 

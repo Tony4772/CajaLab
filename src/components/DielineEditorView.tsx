@@ -25,6 +25,7 @@ import { PACKAGING_TEMPLATES } from '../data/packagingCatalog';
 import { generateDieline } from '../engine/dielineGenerator';
 import { exportDielineDxf, exportDielinePdf, exportDielineSvg } from '../engine/dielineExporter';
 import { preloadArtworkImage, renderDielineArtworkCanvas } from '../engine/boxTextures';
+import { DecimalInput } from './DecimalInput';
 
 interface DielineEditorViewProps {
   lang: Language;
@@ -47,9 +48,9 @@ const CALIPER_PRESETS = [
 ];
 
 function toDisplay(mm: number, unit: UnitSystem): string {
-  if (unit === 'cm') return (mm / 10).toFixed(1);
-  if (unit === 'in') return (mm / 25.4).toFixed(2);
-  return String(Math.round(mm * 10) / 10);
+  if (unit === 'cm') return (mm / 10).toFixed(2).replace(/\.?0+$/, '');
+  if (unit === 'in') return (mm / 25.4).toFixed(2).replace(/\.?0+$/, '');
+  return String(Math.round(mm * 100) / 100);
 }
 
 export const DielineEditorView: React.FC<DielineEditorViewProps> = ({
@@ -101,7 +102,8 @@ export const DielineEditorView: React.FC<DielineEditorViewProps> = ({
 
   const updateDim = (key: keyof BoxDimensions, rawVal: number) => {
     if (Number.isNaN(rawVal)) return;
-    const clamped = Math.max(key === 'bleed' ? 0 : key === 'thickness' ? 0.2 : 12, Math.min(1200, rawVal));
+    const rounded = Math.round(rawVal * 100) / 100;
+    const clamped = Math.max(key === 'bleed' ? 0 : key === 'thickness' ? 0.2 : 12, Math.min(1200, rounded));
     onChangeDimensions({ ...dimensions, [key]: clamped });
   };
 
@@ -188,12 +190,11 @@ export const DielineEditorView: React.FC<DielineEditorViewProps> = ({
                 <label className="block text-[11px] text-[#64748B]">
                   {lang === 'es' ? 'Largo (L)' : 'Length (L)'}
                 </label>
-                <input
-                  type="number"
+                <DecimalInput
                   min={template.minDimensions.length}
                   max={template.maxDimensions.length}
-                  value={Math.round(dimensions.length)}
-                  onChange={(e) => updateDim('length', Number(e.target.value))}
+                  value={dimensions.length}
+                  onChange={(v) => updateDim('length', v)}
                   className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold text-[#0F172A] focus:border-[#0D9488] focus:outline-none"
                 />
               </div>
@@ -201,12 +202,11 @@ export const DielineEditorView: React.FC<DielineEditorViewProps> = ({
                 <label className="block text-[11px] text-[#64748B]">
                   {lang === 'es' ? 'Ancho (W)' : 'Width (W)'}
                 </label>
-                <input
-                  type="number"
+                <DecimalInput
                   min={template.minDimensions.width}
                   max={template.maxDimensions.width}
-                  value={Math.round(dimensions.width)}
-                  onChange={(e) => updateDim('width', Number(e.target.value))}
+                  value={dimensions.width}
+                  onChange={(v) => updateDim('width', v)}
                   className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold text-[#0F172A] focus:border-[#0D9488] focus:outline-none"
                 />
               </div>
@@ -214,12 +214,11 @@ export const DielineEditorView: React.FC<DielineEditorViewProps> = ({
                 <label className="block text-[11px] text-[#64748B]">
                   {lang === 'es' ? 'Alto (H)' : 'Height (H)'}
                 </label>
-                <input
-                  type="number"
+                <DecimalInput
                   min={template.minDimensions.height}
                   max={template.maxDimensions.height}
-                  value={Math.round(dimensions.height)}
-                  onChange={(e) => updateDim('height', Number(e.target.value))}
+                  value={dimensions.height}
+                  onChange={(v) => updateDim('height', v)}
                   className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold text-[#0F172A] focus:border-[#0D9488] focus:outline-none"
                 />
               </div>
@@ -246,13 +245,11 @@ export const DielineEditorView: React.FC<DielineEditorViewProps> = ({
                 <label className="block text-[11px] text-[#64748B]">
                   {lang === 'es' ? 'Sangrado (mm)' : 'Bleed (mm)'}
                 </label>
-                <input
-                  type="number"
+                <DecimalInput
                   min={0}
                   max={10}
-                  step={0.5}
                   value={dimensions.bleed}
-                  onChange={(e) => updateDim('bleed', Number(e.target.value))}
+                  onChange={(v) => updateDim('bleed', v)}
                   className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-num text-xs font-semibold text-[#0F172A] focus:border-[#0D9488] focus:outline-none"
                 />
               </div>
