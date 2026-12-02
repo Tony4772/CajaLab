@@ -1,0 +1,5 @@
+{
+  "name": "PackagingStudio",
+  "description": "Parametric ECMA & FEFCO packaging dieline generator and interactive 3D folding mockup studio.",
+  "requestFramePermissions": []
+}

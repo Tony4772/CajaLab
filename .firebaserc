@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "ebyzom-com"
+  },
+  "targets": {
+    "ebyzom-com": {
+      "hosting": {
+        "cajalab": [
+          "cajalab"
+        ]
+      }
+    }
+  }
+}

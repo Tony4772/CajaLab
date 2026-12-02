@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+test-1a1.svg
+test-1a1.pdf
+cajalab-*.png
